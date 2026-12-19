@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0C14" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍺</text></svg>" />
+  <title>Cristoherd · Invitación VIP</title>
+  <meta name="description" content="Supera el laberinto retro para desbloquear tu invitación al cumpleaños de Cristoherd. Domingo 27 de diciembre, a partir de la 1:30 PM." />
+
+  <meta property="og:title" content="Cristoherd · Invitación 🍺🔥" />
+  <meta property="og:description" content="Juega el laberinto retro, recoge las cervezas y desbloquea tu invitación a la parrillada. Domingo 27 de diciembre, 1:30 PM." />
+  <meta property="og:type" content="website" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Banner girar pantalla (móvil/tablet vertical) -->
+  <div id="rotate-banner" class="rotate-banner hidden" role="status" aria-live="polite">
+    <div class="rotate-banner-inner">
+      <span class="rotate-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
+          <path d="M12 18h.01"></path>
+        </svg>
+      </span>
+      <span class="rotate-text">Gira tu pantalla para jugar mejor</span>
+      <button type="button" id="btn-dismiss-rotate" class="rotate-close" aria-label="Cerrar aviso">✕</button>
+    </div>
+  </div>
+
+  <!-- ==================== PANTALLA DE CARGA ==================== -->
+  <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
+    <div class="loading-inner">
+      <div class="loading-emblem">CRISTOHERD</div>
+      <p id="loading-text" class="loading-label">CARGANDO LABERINTO...</p>
+      <div class="loading-bar-track">
+        <div id="loading-bar-fill" class="loading-bar-fill"></div>
+        <span id="loading-percent" class="loading-percent">0%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SECCIÓN DEL JUEGO (PAC-MAN RETRO) ==================== -->
+  <main id="game-section" class="game-viewport" aria-label="Juego retro de invitación">
+    <header class="top-hud">
+      <div class="hud-brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>CRISTOHERD</span>
+      </div>
+
+      <div class="hud-stats" aria-live="polite">
+        <div class="stat-pill">
+          <span aria-hidden="true">🍺</span>
+          <span><strong id="beer-count">0</strong>/6</span>
+        </div>
+        <div class="stat-pill score-pill">
+          <span class="score-label">PTS</span>
+          <strong id="score-count">0</strong>
+        </div>
+        <div class="stat-pill lives-pill" aria-label="Vidas restantes">
+          <span id="lives-display">🟡🟡🟡</span>
+        </div>
+      </div>
+
+      <button type="button" id="btn-skip" class="btn-secondary-sm">
+        Omitir
+      </button>
+    </header>
+
+    <div class="maze-stage">
+      <canvas id="pacman-canvas" tabindex="0" aria-label="Laberinto estilo Pac-Man"></canvas>
+
+      <!-- Overlay inicio / Game Over -->
+      <div id="game-overlay" class="game-overlay">
+        <div class="overlay-card">
+          <span id="overlay-tag" class="eyebrow-tag">CUMPLE · 27 DE DICIEMBRE</span>
+          <h1 id="overlay-title">¡Échale pichón al juego!</h1>
+          <p id="overlay-desc">
+            Para desbloquear la invitación de Cristoherd, agárrate las <strong>6 cervezas</strong> del laberinto. Usa las <strong>súper pastillas</strong> azules para comerte a los fantasmas. Si estás apurado puedes omitirlo, pero la nota es jugarlo.
+          </p>
+          <div class="overlay-actions">
+            <button type="button" id="btn-start" class="btn-primary">
+              ▶ ¡Dale, a jugar!
+            </button>
+            <button type="button" id="btn-skip-overlay" class="btn-secondary">
+              Omitir y ver la invitación
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controles táctiles para móvil/tablet -->
+    <div class="mobile-controls" aria-label="Controles de dirección">
+      <div class="dpad">
+        <button type="button" class="dpad-btn up" data-dir="up" aria-label="Arriba">▲</button>
+        <button type="button" class="dpad-btn left" data-dir="left" aria-label="Izquierda">◀</button>
+        <button type="button" class="dpad-btn down" data-dir="down" aria-label="Abajo">▼</button>
+        <button type="button" class="dpad-btn right" data-dir="right" aria-label="Derecha">▶</button>
+      </div>
+    </div>
+
+    <!-- Controles en esquina inferior derecha: Audio, Día/Noche, Pantalla completa -->
+    <div class="corner-controls">
+      <button type="button" id="btn-audio" class="icon-control" title="Silenciar o activar música" aria-label="Silenciar o activar música">
+        <span id="audio-icon">🔊</span>
+      </button>
+      <button type="button" id="btn-theme" class="icon-control" title="Cambiar modo Día / Noche" aria-label="Cambiar modo Día o Noche">
+        <span id="theme-icon">☀️</span>
+      </button>
+      <button type="button" id="btn-fullscreen" class="icon-control" title="Pantalla completa" aria-label="Ajustar a pantalla completa">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+        </svg>
+      </button>
+    </div>
+  </main>
+
+  <!-- ==================== TARJETA DE INVITACIÓN ==================== -->
+  <section id="invite-section" class="invite-viewport hidden" aria-label="Invitación">
+    <div class="invite-pattern" aria-hidden="true"></div>
+
+    <div class="invite-shell">
+      <div class="invite-topbar">
+        <button type="button" id="btn-replay" class="btn-secondary-sm">
+          ↻ Jugar de nuevo
+        </button>
+        <div class="topbar-right">
+          <button type="button" id="btn-theme-invite" class="icon-control" title="Cambiar modo Día / Noche" aria-label="Cambiar modo Día o Noche">
+            <span class="theme-icon-sync">☀️</span>
+          </button>
+          <button type="button" id="btn-fullscreen-invite" class="icon-control" title="Pantalla completa" aria-label="Ajustar a pantalla completa">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <article class="invite-card">
+        <header class="card-hero">
+          <span class="eyebrow-tag">INVITACIÓN EXCLUSIVA</span>
+          <h1 class="honoree-name">Cristoherd</h1>
+          <p class="honoree-sub">
+            Celebremos su cumpleaños como se merece: buena música, brindis y una gran parrillada.
+          </p>
+        </header>
+
+        <div class="details-grid">
+          <div class="detail-item">
+            <span class="detail-label">FECHA Y HORA</span>
+            <strong class="detail-value">Domingo 27 de diciembre</strong>
+            <span class="detail-sub">A partir de la 1:30 PM</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">PLAN</span>
+            <strong class="detail-value">🥩🔥 Parrillada en casa</strong>
+            <span class="detail-sub">Cervezas bien frías y música</span>
+          </div>
+        </div>
+
+        <div class="location-panel">
+          <div>
+            <span class="detail-label">UBICACIÓN</span>
+            <p class="address-text">
+              F4M3+HVQ Tibet, P.º Los Ilustres, Caracas 1041, Distrito Capital
+            </p>
+          </div>
+          <a
+            href="https://www.google.com/maps/search/?api=1&query=F4M3%2BHVQ+Tibet%2C+P.%C2%BA+Los+Ilustres%2C+Caracas+1041%2C+Distrito+Capital"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-secondary btn-full"
+          >
+            📍 Ver ubicación en Google Maps
+          </a>
+        </div>
+
+        <section class="rsvp-section">
+          <h2>Confirmar asistencia</h2>
+          <p class="rsvp-hint">Déjanos tu nombre para confirmar tu lugar en la parrillada.</p>
+
+          <form id="rsvp-form" class="rsvp-form">
+            <div class="form-row">
+              <div class="field">
+                <label for="guest-name">Nombre completo</label>
+                <input
+                  type="text"
+                  id="guest-name"
+                  name="nombre"
+                  placeholder="Ej. Carlos Mendoza"
+                  required
+                  autocomplete="name"
+                />
+              </div>
+
+              <div class="field">
+                <span class="field-label">¿Asistirás?</span>
+                <div class="choice-group">
+                  <label class="choice-pill">
+                    <input type="radio" name="asistencia" value="Sí, confirmo asistencia" checked />
+                    <span>Sí, asistiré</span>
+                  </label>
+                  <label class="choice-pill">
+                    <input type="radio" name="asistencia" value="No podré asistir" />
+                    <span>No podré</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="guest-note">Mensaje o acompañantes (opcional)</label>
+              <textarea
+                id="guest-note"
+                name="mensaje"
+                rows="2"
+                placeholder="Ej. ¡Feliz cumpleaños! Voy con mi esposa."
+              ></textarea>
+            </div>
+
+            <button type="submit" id="btn-submit-rsvp" class="btn-primary btn-full">
+              Confirmar asistencia
+            </button>
+            <p id="rsvp-status" class="rsvp-status" role="status" aria-live="polite"></p>
+            <div id="rsvp-fallback" class="rsvp-fallback hidden">
+              <a id="rsvp-mailto-link" href="#" class="btn-secondary btn-full">
+                ✉️ Enviar confirmación por correo
+              </a>
+            </div>
+          </form>
+        </section>
+      </article>
+    </div>
+  </section>
+
+  <script src="game.js"></script>
+</body>
+</html>
