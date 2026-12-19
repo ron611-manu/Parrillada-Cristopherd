@@ -380,18 +380,27 @@ function isWall(col, row) {
   return grid[row][col] === 1;
 }
 
-function wrapTunnel(entity) {
-  if (entity.row === 5) {
-    if (entity.targetCol < 0) {
-      entity.col = COLS - 1;
-      entity.targetCol = COLS - 1;
-      entity.x = entity.col * TILE + TILE / 2;
-    } else if (entity.targetCol >= COLS) {
-      entity.col = 0;
-      entity.targetCol = 0;
-      entity.x = entity.col * TILE + TILE / 2;
-    }
+function stepWithTunnel(entity, nc, nr) {
+  if (nr === 5 && nc < 0) {
+    entity.col = COLS - 1;
+    entity.row = 5;
+    entity.x = entity.col * TILE + TILE / 2;
+    entity.y = entity.row * TILE + TILE / 2;
+    entity.targetCol = COLS - 2;
+    entity.targetRow = 5;
+    return;
   }
+  if (nr === 5 && nc >= COLS) {
+    entity.col = 0;
+    entity.row = 5;
+    entity.x = entity.col * TILE + TILE / 2;
+    entity.y = entity.row * TILE + TILE / 2;
+    entity.targetCol = 1;
+    entity.targetRow = 5;
+    return;
+  }
+  entity.targetCol = nc;
+  entity.targetRow = nr;
 }
 
 function moveTowardsTarget(entity) {
@@ -407,7 +416,6 @@ function moveTowardsTarget(entity) {
     entity.y = ty;
     entity.col = entity.targetCol;
     entity.row = entity.targetRow;
-    wrapTunnel(entity);
     return true;
   }
 
@@ -495,8 +503,7 @@ function updatePac() {
     const nr = pac.row + d.dy;
     if (!isWall(nc, nr)) {
       pac.dir = dKey;
-      pac.targetCol = nc;
-      pac.targetRow = nr;
+      stepWithTunnel(pac, nc, nr);
       break;
     }
   }
@@ -542,8 +549,7 @@ function updateGhosts() {
         }
 
         const d = DIRS[g.dir];
-        g.targetCol = g.col + d.dx;
-        g.targetRow = g.row + d.dy;
+        stepWithTunnel(g, g.col + d.dx, g.row + d.dy);
       }
     }
 
@@ -633,6 +639,16 @@ function drawMaze() {
       }
     }
   }
+
+  // Indicadores visuales de los portales laterales en la fila 5
+  ctx.save();
+  ctx.fillStyle = isNight ? 'rgba(56, 189, 248, 0.55)' : 'rgba(158, 111, 10, 0.55)';
+  ctx.font = '700 12px "Press Start 2P", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('⇄', 10, 5 * TILE + TILE / 2);
+  ctx.fillText('⇄', COLS * TILE - 10, 5 * TILE + TILE / 2);
+  ctx.restore();
 }
 
 function drawBeer(cx, cy) {
