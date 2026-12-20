@@ -23,7 +23,6 @@ const btnSkipOverlay = document.getElementById('btn-skip-overlay');
 const btnReplay = document.getElementById('btn-replay');
 
 const beerCountEl = document.getElementById('beer-count');
-const scoreCountEl = document.getElementById('score-count');
 const livesDisplayEl = document.getElementById('lives-display');
 
 const btnTheme = document.getElementById('btn-theme');
@@ -31,11 +30,6 @@ const btnThemeInvite = document.getElementById('btn-theme-invite');
 const themeIcon = document.getElementById('theme-icon');
 const btnFullscreen = document.getElementById('btn-fullscreen');
 const btnFullscreenInvite = document.getElementById('btn-fullscreen-invite');
-const btnAudio = document.getElementById('btn-audio');
-const audioIcon = document.getElementById('audio-icon');
-
-const rotateBanner = document.getElementById('rotate-banner');
-const btnDismissRotate = document.getElementById('btn-dismiss-rotate');
 
 const loadingScreen = document.getElementById('loading-screen');
 const loadingText = document.getElementById('loading-text');
@@ -49,7 +43,6 @@ const rsvpFallback = document.getElementById('rsvp-fallback');
 const rsvpMailtoLink = document.getElementById('rsvp-mailto-link');
 
 let theme = 'night';
-let rotateDismissed = false;
 
 // ============================================================================
 // AUDIO ESTILO PAC-MAN (Intro clásica, Waka-Waka, Modo Poder, Comer Fantasma)
@@ -158,19 +151,13 @@ function sfxWin() {
   });
 }
 
-btnAudio.addEventListener('click', () => {
-  ensureAudio();
-  audioMuted = !audioMuted;
-  audioIcon.textContent = audioMuted ? '🔇' : '🔊';
-});
-
 // ============================================================================
-// TEMA DÍA/NOCHE, PANTALLA COMPLETA Y ORIENTACIÓN
+// TEMA DÍA/NOCHE Y PANTALLA COMPLETA
 // ============================================================================
 function toggleTheme() {
   theme = theme === 'night' ? 'day' : 'night';
   rootHtml.setAttribute('data-theme', theme);
-  const icon = theme === 'night' ? '☀️' : '🌙';
+  const icon = theme === 'night' ? '☀' : '☾';
   themeIcon.textContent = icon;
   document.querySelectorAll('.theme-icon-sync').forEach((el) => (el.textContent = icon));
 }
@@ -190,24 +177,6 @@ function toggleFullscreen() {
 
 btnFullscreen.addEventListener('click', toggleFullscreen);
 btnFullscreenInvite.addEventListener('click', toggleFullscreen);
-
-function checkOrientationPrompt() {
-  if (rotateDismissed || !inviteSection.classList.contains('hidden')) {
-    rotateBanner.classList.add('hidden');
-    return;
-  }
-  const isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
-  const isPortrait = window.innerHeight > window.innerWidth;
-  rotateBanner.classList.toggle('hidden', !(isTouch && isPortrait && window.innerWidth <= 1024));
-}
-
-window.addEventListener('resize', checkOrientationPrompt);
-window.addEventListener('orientationchange', checkOrientationPrompt);
-btnDismissRotate.addEventListener('click', () => {
-  rotateDismissed = true;
-  rotateBanner.classList.add('hidden');
-});
-checkOrientationPrompt();
 
 // ============================================================================
 // PANTALLA DE CARGA
@@ -348,7 +317,6 @@ function initGame(autoStart = true) {
   floatingTexts = [];
   sparkles = [];
   beerCountEl.textContent = '0';
-  scoreCountEl.textContent = '0';
   updateLivesUI();
   resetPositions();
 
@@ -371,7 +339,6 @@ function updateLivesUI() {
 
 function addScore(pts) {
   score += pts;
-  scoreCountEl.textContent = String(score);
 }
 
 function isWall(col, row) {
@@ -600,7 +567,6 @@ function unlockInvitation(withConfetti = true) {
   stopMusic();
   if (loopId) cancelAnimationFrame(loopId);
   gameSection.classList.add('hidden');
-  rotateBanner.classList.add('hidden');
   inviteSection.classList.remove('hidden');
   if (withConfetti) launchConfetti();
 }
@@ -872,19 +838,21 @@ window.addEventListener('keydown', (e) => {
 
 let touchX = null;
 let touchY = null;
-canvas.addEventListener('touchstart', (e) => {
+gameSection.addEventListener('touchstart', (e) => {
+  if (e.target.closest('button, a, input, textarea')) return;
   touchX = e.touches[0].clientX;
   touchY = e.touches[0].clientY;
 }, { passive: true });
 
-canvas.addEventListener('touchmove', (e) => {
+gameSection.addEventListener('touchmove', (e) => {
   if (touchX === null || touchY === null || state !== 'playing') return;
+  e.preventDefault();
   const cx = e.touches[0].clientX;
   const cy = e.touches[0].clientY;
   const dx = cx - touchX;
   const dy = cy - touchY;
 
-  if (Math.max(Math.abs(dx), Math.abs(dy)) >= 14) {
+  if (Math.max(Math.abs(dx), Math.abs(dy)) >= 10) {
     if (Math.abs(dx) > Math.abs(dy)) {
       setDirection(dx > 0 ? 'right' : 'left');
     } else {
@@ -893,9 +861,9 @@ canvas.addEventListener('touchmove', (e) => {
     touchX = cx;
     touchY = cy;
   }
-}, { passive: true });
+}, { passive: false });
 
-canvas.addEventListener('touchend', () => {
+gameSection.addEventListener('touchend', () => {
   touchX = null;
   touchY = null;
 }, { passive: true });
@@ -922,7 +890,6 @@ btnReplay.addEventListener('click', () => {
   showLoading('CARGANDO LABERINTO...', 350, () => {
     inviteSection.classList.add('hidden');
     gameSection.classList.remove('hidden');
-    checkOrientationPrompt();
     initGame(true);
     loopId = requestAnimationFrame(gameLoop);
   });

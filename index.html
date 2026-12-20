@@ -20,20 +20,6 @@
 <body>
   <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 
-  <!-- Banner girar pantalla (móvil/tablet vertical) -->
-  <div id="rotate-banner" class="rotate-banner hidden" role="status" aria-live="polite">
-    <div class="rotate-banner-inner">
-      <span class="rotate-icon" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="6" y="2" width="12" height="20" rx="2.5"></rect>
-          <path d="M12 18h.01"></path>
-        </svg>
-      </span>
-      <span class="rotate-text">Gira tu pantalla para jugar mejor</span>
-      <button type="button" id="btn-dismiss-rotate" class="rotate-close" aria-label="Cerrar aviso">✕</button>
-    </div>
-  </div>
-
   <!-- ==================== PANTALLA DE CARGA ==================== -->
   <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
     <div class="loading-inner">
@@ -58,10 +44,6 @@
         <div class="stat-pill">
           <span aria-hidden="true">🍺</span>
           <span><strong id="beer-count">0</strong>/6</span>
-        </div>
-        <div class="stat-pill score-pill">
-          <span class="score-label">PTS</span>
-          <strong id="score-count">0</strong>
         </div>
         <div class="stat-pill lives-pill" aria-label="Vidas restantes">
           <span id="lives-display">🟡🟡🟡</span>
@@ -129,13 +111,10 @@
       </div>
     </div>
 
-    <!-- Controles en esquina inferior derecha: Audio, Día/Noche, Pantalla completa -->
+    <!-- Controles en esquina inferior derecha: Día/Noche y Pantalla completa -->
     <div class="corner-controls">
-      <button type="button" id="btn-audio" class="icon-control" title="Silenciar o activar música" aria-label="Silenciar o activar música">
-        <span id="audio-icon">🔊</span>
-      </button>
       <button type="button" id="btn-theme" class="icon-control" title="Cambiar modo Día / Noche" aria-label="Cambiar modo Día o Noche">
-        <span id="theme-icon">☀️</span>
+        <span id="theme-icon">☀</span>
       </button>
       <button type="button" id="btn-fullscreen" class="icon-control" title="Pantalla completa" aria-label="Ajustar a pantalla completa">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -147,8 +126,6 @@
 
   <!-- ==================== TARJETA DE INVITACIÓN ==================== -->
   <section id="invite-section" class="invite-viewport hidden" aria-label="Invitación">
-    <div class="invite-pattern" aria-hidden="true"></div>
-
     <div class="invite-shell">
       <div class="invite-topbar">
         <button type="button" id="btn-replay" class="btn-secondary-sm">
